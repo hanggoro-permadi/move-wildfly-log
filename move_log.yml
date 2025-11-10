@@ -1,0 +1,21 @@
+---
+- name: Move Wildfly log to HCP using HCP Data Migrator
+  hosts: windows
+  gather_facts: false
+  vars:
+    log_folder: "C:\\wildfly-20.0.1.Final\\standalone\\log"
+    hcp_destination: "hcp://backup-app/BACKUP_LOG_APLIKASI/01. ANTREAN/172.23.71.229/2025/"
+    hcpdm_path: "C:\\Users\\nanti\\Desktop\\hcpdm\\bin\\hcpdm.bat"
+
+  tasks:
+    - name: Hitung tanggal 30 hari lalu
+      set_fact:
+        log_date: "{{ (ansible_date_time.iso8601 | to_datetime('%Y-%m-%dT%H:%M:%SZ') - timedelta(days=30)).strftime('%Y-%m-%d') }}"
+        log_file: "{{ log_folder }}\\server.log.{{ log_date }}"
+
+    - name: Jalankan HCP Data Migrator untuk memindahkan log
+      win_command: >
+        "{{ hcpdm_path }}"
+        --source "{{ log_file }}"
+        --destination "{{ hcp_destination }}"
+        --move
